@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="ru.hlamos.chaos" android:versionCode="1" android:versionName="1.0">
+    package="ru.hlamos.chaos" android:versionCode="2" android:versionName="2.0">
     <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="33"/>
     <permission android:name="ru.hlamos.chaos.BIND_WORKER" android:protectionLevel="signature"/>
     <uses-permission android:name="ru.hlamos.chaos.BIND_WORKER"/>

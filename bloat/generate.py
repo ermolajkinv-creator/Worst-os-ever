@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the eight standalone Java/Android 13 mini-apps. No SDK needed here."""
+"""Generate the twelve standalone Java/Android 13 mini-apps. No SDK needed here."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -37,6 +37,19 @@ APPS = {
     "updates": ("Обновлятор", "#FF928C",
                 "M26,48 A22,22 0,0 1,62,31 L69,24 V44 H49 L56,37 A14,14 0,0 0,34,48 Z "
                 "M70,50 A22,22 0,0 1,34,67 L27,74 V54 H47 L40,61 A14,14 0,0 0,62,50 Z"),
+    "battery": ("Батарейка−", "#B6FF76",
+                "M22,32 H66 V40 H73 V56 H66 V64 H22 Z M31,45 H57 V51 H31 Z"),
+    "cloud": ("Туча", "#B5DEFF",
+              "M34,59 Q23,59 23,48 Q23,37 34,37 Q37,25 49,25 Q62,25 64,39 "
+              "Q74,41 74,49 Q74,59 64,59 H52 V47 H59 L48,36 L37,47 H44 V59 Z "
+              "M44,63 H52 V71 H44 Z"),
+    "antivirus": ("Антиёж", "#FFCA99",
+                  "M26,63 L21,48 L30,50 L24,36 L35,39 L33,27 L43,35 L48,22 L53,34 "
+                  "L62,28 L61,40 L70,36 L66,49 L76,56 L68,63 Z "
+                  "M57,46 a4,4 0,1 0,0.01,0 Z"),
+    "news": ("Кликбейт", "#FF9BBB",
+             "M23,28 H73 V68 H23 Z M30,35 H47 V52 H30 Z M53,35 H66 V41 H53 Z "
+             "M53,46 H66 V52 H53 Z M30,57 H66 V62 H30 Z"),
 }
 
 MANIFEST = """<manifest xmlns:android="http://schemas.android.com/apk/res/android"

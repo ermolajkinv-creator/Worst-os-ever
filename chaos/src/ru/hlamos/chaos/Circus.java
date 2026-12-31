@@ -8,11 +8,13 @@ import java.util.Arrays;
 
 public final class Circus extends Service {
     static final String[] PACKAGES = {
-        "boost", "weather", "store", "cleaner", "ram", "ads", "wallpapers", "updates"
+        "boost", "weather", "store", "cleaner", "ram", "ads", "wallpapers", "updates",
+        "battery", "cloud", "antivirus", "news"
     };
     static final String[] TASKS = {
         "Тормозим ускоритель", "Сушим прогноз", "Надуваем скидки", "Полируем мусор",
-        "Качаем воздух", "Продаём пиксели", "Морщим обои", "Откладываем патч"
+        "Качаем воздух", "Продаём пиксели", "Морщим обои", "Откладываем патч",
+        "Делим проценты", "Сгущаем тучи", "Считаем иголки", "Раздуваем сенсацию"
     };
     static final int[] pids = new int[PACKAGES.length];
     static long until;
@@ -49,7 +51,7 @@ public final class Circus extends Service {
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.status).setContentTitle("Хуже MIUI 12")
-                .setContentText("До 8 приложений в фоне · 2 минуты")
+                .setContentText("До 12 приложений в фоне · 2 минуты")
                 .setContentIntent(open).setOngoing(true)
                 .setWhen(System.currentTimeMillis() + 120000L)
                 .setUsesChronometer(true).setChronometerCountDown(true)

@@ -53,7 +53,7 @@ public final class Dashboard extends Activity {
         back.setOnClickListener(v -> finish());
         label(list, "Хуже MIUI 12", 36, WHITE, true, 0);
         intro = label(list, "", 15, LILAC, false, 5);
-        counter = label(list, "", 18, INK, true, 18);
+        counter = label(list, "", 18, INK, true, 12);
         counter.setGravity(Gravity.CENTER);
         counter.setPadding(dp(6),dp(13),dp(6),dp(13));
         counter.setBackground(box(LILAC, 15));
@@ -62,9 +62,9 @@ public final class Dashboard extends Activity {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setBackground(box(CARD, 10));
-            row.setPadding(dp(12),dp(9),dp(12),dp(9));
+            row.setPadding(dp(12),dp(5),dp(12),dp(5));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-            lp.topMargin = dp(5);
+            lp.topMargin = dp(4);
             list.addView(row, lp);
             TextView task = label(row, Circus.TASKS[i], 14, WHITE, false, 0);
             task.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
@@ -127,12 +127,12 @@ public final class Dashboard extends Activity {
             }
             long seconds = Math.max(0, (Circus.until - SystemClock.elapsedRealtime()+999)/1000);
             intro.setText(running ? "Службы в фоне. Номера процессов настоящие, обязанности выдуманы."
-                    : "Восемь приложений будут работать в фоне две минуты. Нужны уведомления.");
-            counter.setText(String.format(Locale.ROOT, "%d / 8 в фоне     •     %02d:%02d",
+                    : "12 приложений будут работать в фоне две минуты. Нужны уведомления.");
+            counter.setText(String.format(Locale.ROOT, "%d / 12 в фоне     •     %02d:%02d",
                     n, running ? seconds/60 : 2, seconds%60));
             action.setText(running ? "Остановить все" : "Запустить цирк");
             action.setBackground(box(running ? PINK : LIME, 28));
-            ui.postDelayed(this, running ? 1000 : 500);
+            ui.postDelayed(this, running ? 1200 : 500);
         }
     };
     @Override public void onResume() { super.onResume(); redraw.run(); }

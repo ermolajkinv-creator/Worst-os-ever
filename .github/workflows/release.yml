@@ -1,0 +1,36 @@
+name: Publish HlamOS 13 TEST 2
+on:
+  push:
+    branches: [main]
+    paths: ['release/manifest.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'ermolajkinv-creator/Worst-os-ever' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Restore and verify TEST 2
+        run: |
+          set -euo pipefail
+          python3 tools/restore.py
+          cd out
+          img=HlamOS-13-arm64-bvN-TEST2.img
+          echo "bf87a576f69b2dc9999140b2e26adad81502451e3a637c724369b6b79b65349f  $img" | sha256sum -c
+          e2fsck -fn "$img"
+          gzip -n -3 -c "$img" > "$img.gz"
+          gzip -t "$img.gz"
+          sha256sum "$img" "$img.gz" > SHA256SUMS
+      - name: Publish the warning and image as a prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create test-2 out/*.img.gz out/SHA256SUMS \
+            --target "$GITHUB_SHA" --prerelease \
+            --title 'НЕ УСТАНАВЛИВАТЬ! ХламOS 13 · ARM64 GSI · TEST 2' \
+            --notes 'Это самая худшая прошивка. Даже не знаю, запустится ли она. Не устанавливать! Риск потери данных. При возврате в лаунчер может случайно начаться фейковый бутлуп. Имитацию можно закрыть или отключить. В комплекте 12 блоат-приложений и «Фоновый цирк». Проверены только файлы образа и работа APK в эмуляторе. Android 13, ARM64 bvN, модификация LineageOS 20 TD от Andy Yan. Сведения об исходниках и изменениях в BUILD.md.'

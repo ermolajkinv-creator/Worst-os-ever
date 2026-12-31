@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="ru.hlamos.home" android:versionCode="1" android:versionName="1.0">
+    package="ru.hlamos.home" android:versionCode="2" android:versionName="2.0">
     <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="33" />
     <queries>
         <intent>
@@ -11,6 +11,8 @@
     <application android:label="ХламOS 13" android:icon="@drawable/ic_home"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:allowBackup="false" android:supportsRtl="true">
+        <activity android:name=".BootLoopActivity" android:exported="false"
+            android:noHistory="true" android:label="Имитация бутлупа" />
         <activity android:name=".HomeActivity" android:exported="true"
             android:launchMode="singleTask" android:stateNotNeeded="true"
             android:windowSoftInputMode="adjustResize"

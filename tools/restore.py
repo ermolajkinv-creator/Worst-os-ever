@@ -14,7 +14,7 @@ from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = ROOT / "release"
-NAME = "HlamOS-13-arm64-bvN-TEST"
+NAME = "HlamOS-13-arm64-bvN-TEST2"
 PATCH = NAME + ".delta.xz"
 FORMAT = "hlamos-blocks-v1"
 ARCHIVE = {

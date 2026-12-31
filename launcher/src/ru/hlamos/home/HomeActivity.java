@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.ColorStateList;
@@ -16,6 +17,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.InputType;
@@ -32,6 +34,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
@@ -40,6 +43,7 @@ import java.text.Collator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ThreadLocalRandom;
 
 public final class HomeActivity extends Activity {
     private static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
@@ -50,7 +54,8 @@ public final class HomeActivity extends Activity {
     private static final Typeface MEDIUM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
     private static final String PREFIX = "ru.hlamos.";
     private static final String[] PICKS = {
-        "boost", "weather", "store", "cleaner", "ram", "ads", "wallpapers", "updates"
+        "boost", "weather", "store", "cleaner", "ram", "ads", "wallpapers", "updates",
+        "battery", "cloud", "antivirus", "news"
     };
 
     // Each promotion opens a local app. No URLs, SDKs or network requests.
@@ -75,6 +80,10 @@ public final class HomeActivity extends Activity {
     private Mascot mascot;
     private int index, columns;
     private boolean dismissed, resumed;
+    private boolean launchedApp, returningFromApp;
+    private Switch loopToggle;
+    private TextView loopStatus;
+    private SharedPreferences loopPrefs;
 
     private final Runnable advance = () -> {
         if (resumed && !dismissed && !searching() && banner.isShown()) changePromo();
@@ -117,6 +126,7 @@ public final class HomeActivity extends Activity {
         content.addView(top, MATCH, WRAP);
         buildBanner();
         buildChaos();
+        buildLoopControls();
         results = box(false);
         content.addView(results, MATCH, WRAP);
         setContentView(root);
@@ -142,6 +152,9 @@ public final class HomeActivity extends Activity {
     @Override public void onResume() {
         super.onResume();
         resumed = true;
+        returningFromApp = launchedApp;
+        launchedApp = false;
+        updateLoopControls();
         PackageManager pm = getPackageManager();
         Intent all = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         apps.clear();
@@ -157,8 +170,27 @@ public final class HomeActivity extends Activity {
 
     @Override public void onPause() {
         resumed = false;
+        returningFromApp = false;
         banner.removeCallbacks(advance);
         super.onPause();
+    }
+
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        // Only roll once after a successful external launch from this screen.
+        if (!focused || !resumed || !returningFromApp) return;
+        returningFromApp = false;
+        if (!loopToggle.isChecked() || isInMultiWindowMode() || isFinishing()) return;
+        long last = loopPrefs.getLong("last", -1);
+        long since = SystemClock.elapsedRealtime() - last;
+        if (last >= 0 && since >= 0 && since < 5 * 60_000L) return;
+        if (ThreadLocalRandom.current().nextInt(5) == 0) showLoop();
+    }
+
+    private void showLoop() {
+        launchedApp = returningFromApp = false;
+        loopPrefs.edit().putLong("last", SystemClock.elapsedRealtime()).apply();
+        startActivity(new Intent(this, BootLoopActivity.class));
     }
 
     private void buildToolbar(LinearLayout page) {
@@ -338,6 +370,44 @@ public final class HomeActivity extends Activity {
         card.addView(new Symbol(this, Symbol.ARROW, INK), dp(25), dp(25));
     }
 
+    private void buildLoopControls() {
+        loopPrefs = getSharedPreferences("bootloop", MODE_PRIVATE);
+        LinearLayout row = box(true);
+        row.setBackground(round(0x24c7afff, 18));
+        row.setPadding(dp(15), dp(6), dp(10), dp(6));
+        LinearLayout.LayoutParams slot = new LinearLayout.LayoutParams(MATCH, WRAP);
+        slot.topMargin = dp(8);
+        top.addView(row, slot);
+        LinearLayout caption = box(false);
+        caption.addView(text("Фейковый бутлуп", 15, WHITE, HEAVY));
+        loopStatus = text("", 12, MUTED, MEDIUM);
+        caption.addView(loopStatus);
+        row.addView(caption, new LinearLayout.LayoutParams(0, WRAP, 1));
+        loopToggle = new Switch(this);
+        loopToggle.setContentDescription("Случайная имитация бутлупа");
+        int[][] states = {{android.R.attr.state_checked}, {}};
+        loopToggle.setThumbTintList(new ColorStateList(states, new int[]{LIME, MUTED}));
+        loopToggle.setTrackTintList(new ColorStateList(states, new int[]{0xff788342, 0xff635478}));
+        updateLoopControls();
+        loopToggle.setOnCheckedChangeListener((v, checked) -> {
+            loopPrefs.edit().putBoolean("enabled", checked).apply();
+            loopStatus.setText(checked ? "Включён · шанс 1 из 5" : "Выключен");
+        });
+        caption.setOnClickListener(v -> loopToggle.toggle());
+        row.addView(loopToggle, dp(52), dp(48));
+        TextView demo = text("Показать", 14, WHITE, MEDIUM);
+        demo.setGravity(Gravity.CENTER);
+        demo.setBackground(press(0x32c7afff, 20));
+        demo.setOnClickListener(v -> showLoop());
+        row.addView(demo, dp(90), dp(42));
+    }
+
+    private void updateLoopControls() {
+        boolean enabled = loopPrefs.getBoolean("enabled", true);
+        loopToggle.setChecked(enabled);
+        loopStatus.setText(enabled ? "Включён · шанс 1 из 5" : "Выключен");
+    }
+
     private void renderApps() {
         results.removeAllViews();
         String filter = query.getText().toString().trim().toLowerCase(Locale.ROOT);
@@ -426,6 +496,7 @@ public final class HomeActivity extends Activity {
         try {
             if (intent != null) {
                 startActivity(intent);
+                launchedApp = true;
                 return;
             }
         } catch (android.content.ActivityNotFoundException | SecurityException unavailable) {

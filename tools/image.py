@@ -11,7 +11,7 @@ import tempfile
 import boot
 from restore import BASE, NAME, ROOT, metadata, prepare_base
 
-APPS = "Home Chaos Ads Boost Cleaner Ram Store Updates Wallpapers Weather".split()
+APPS = "Home Chaos Ads Boost Cleaner Ram Store Updates Wallpapers Weather Battery Cloud Antivirus News".split()
 PROP = "/system/build.prop"
 BOOT = "/system/product/media/bootanimation.zip"
 SALT = "56acfa4a4dc6066673dc0915040e0f0255287d7c5a3f2eebcc1a537ebac92651"
@@ -71,7 +71,7 @@ def repack(base, key):
     if "ro.system.build.version.sdk=33\n" not in props or "ro.lineage.device=tdgsi_arm64_ab" not in props:
         raise ValueError("Unexpected Android build")
     fingerprint = re.search(r"^ro.system.build.fingerprint=(.+)$", props, re.M)[1]
-    props = re.sub(r"^ro.build.display.id=.*$", "ro.build.display.id=HlamOS 13 | Worst OS Ever | TEST 1", props, flags=re.M)
+    props = re.sub(r"^ro.build.display.id=.*$", "ro.build.display.id=HlamOS 13 | Worst OS Ever | TEST 2", props, flags=re.M)
     props = (props.replace("ro.product.locale=en-US", "ro.product.locale=ru-RU")
              .replace("ro.adb.secure=0", "ro.adb.secure=1")
              .replace("ro.debuggable=1", "ro.debuggable=0")

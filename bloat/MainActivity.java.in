@@ -30,14 +30,18 @@ public final class MainActivity extends Activity {
         "ОЗУ на развес. Первая крошка бесплатно!",
         "Место для вашей рекламы уже занято этой.",
         "Чёрные обои. В комплекте мелок.",
-        "Подписка на вчера. С доставкой завтра."
+        "Подписка на вчера. С доставкой завтра.",
+        "Заряд в рассрочку. Первый процент беспроцентный!",
+        "Сухое облако. Просто добавь воды.",
+        "Чехол из колючек. Даже ёж не придерётся.",
+        "Вы не поверите, что написано на следующем баннере!"
     };
 
     private TextView label, value, caption, headline;
     private Button main, other;
     private Picture picture;
     private LinearLayout banner;
-    private int ad = @BANNER@;
+    private int ad = @BANNER@ % ADS.length;
     private boolean closed;
     private final Runnable redraw = new Runnable() {
         @Override public void run() { render(); }
@@ -51,7 +55,7 @@ public final class MainActivity extends Activity {
         if (state != null) {
             first = state.getInt("first");
             second = state.getInt("second");
-            ad = state.getInt("ad");
+            ad = Math.floorMod(state.getInt("ad"), ADS.length);
             closed = state.getBoolean("closed");
         }
         getWindow().setStatusBarColor(INK);
