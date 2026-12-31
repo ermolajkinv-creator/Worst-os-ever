@@ -1,0 +1,21 @@
+{
+  "format": "hlamos-blocks-v1",
+  "block_size": 4096,
+  "archive": {
+    "url": "https://downloads.sourceforge.net/project/andyyan-gsi/lineage-20-td/lineage-20.0-20251021-UNOFFICIAL-arm64_bvN.img.gz",
+    "size": 996480399,
+    "sha256": "7b2b92393efe83e21c35c6063c33006257947e791455a44681edc22852599408"
+  },
+  "base": {
+    "size": 2242465792,
+    "sha256": "ed05812760984af2a36514ceb487fde58705de636a2f849a6722e59d5016baf4"
+  },
+  "delta": {
+    "size": 1232368,
+    "sha256": "78039bd42601e9c1f49fa5ff079234607f872d3b460f0413b8ebb79eb6234ef8"
+  },
+  "image": {
+    "size": 2242465792,
+    "sha256": "f468161eee179716bb7ee97f929d9b9b24ffcc22eec77ea8d455578644d6413e"
+  }
+}

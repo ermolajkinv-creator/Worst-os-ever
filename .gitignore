@@ -1,0 +1,9 @@
+/.work/
+/.keys/
+/out/
+*.img
+*.apk
+*.jks
+*.pk8
+*.pem
+__pycache__/

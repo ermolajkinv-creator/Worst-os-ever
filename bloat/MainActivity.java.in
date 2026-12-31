@@ -1,0 +1,274 @@
+package ru.hlamos.@PACKAGE@;
+
+import android.app.Activity;
+import android.content.res.ColorStateList;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.os.Bundle;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+public final class MainActivity extends Activity {
+    private static final int INK = 0xff1b1232, LILAC = 0xffcbb5ff;
+    private static final int PAPER = 0xfffbf9ff, LEMON = 0xffedff33;
+    private static final int ACCENT = 0xff@ACCENT@;
+    private static final int FULL = -1, WRAP = -2;
+    private static final String[] ADS = {
+        "Хватит ждать! Купи вторую очередь.",
+        "Зонтик для телефона. От облачных сервисов.",
+        "Скидка 100% на пустую корзину!",
+        "Сдай старый кэш и получи два новых.",
+        "ОЗУ на развес. Первая крошка бесплатно!",
+        "Место для вашей рекламы уже занято этой.",
+        "Чёрные обои. В комплекте мелок.",
+        "Подписка на вчера. С доставкой завтра."
+    };
+
+    private TextView label, value, caption, headline;
+    private Button main, other;
+    private Picture picture;
+    private LinearLayout banner;
+    private int ad = @BANNER@;
+    private boolean closed;
+    private final Runnable redraw = new Runnable() {
+        @Override public void run() { render(); }
+    };
+    private final Runnable rotate = new Runnable() {
+        @Override public void run() { nextAd(); }
+    };
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        if (state != null) {
+            first = state.getInt("first");
+            second = state.getInt("second");
+            ad = state.getInt("ad");
+            closed = state.getBoolean("closed");
+        }
+        getWindow().setStatusBarColor(INK);
+        getWindow().setNavigationBarColor(INK);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(INK);
+        LinearLayout page = column();
+        page.setPadding(dp(18), dp(18), dp(18), dp(18));
+        int width = Math.min(getResources().getDisplayMetrics().widthPixels, dp(520));
+        scroll.addView(page, new ScrollView.LayoutParams(width, WRAP, Gravity.CENTER_HORIZONTAL));
+
+        LinearLayout top = row();
+        ImageView icon = new ImageView(this);
+        icon.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
+        top.addView(icon, dp(46), dp(46));
+        TextView name = text(PAPER, 22, true);
+        name.setText(getTitle());
+        name.setPadding(dp(11), 0, dp(6), 0);
+        top.addView(name, flex());
+        TextView badge = text(LILAC, 11, true);
+        badge.setText("ДЕМО");
+        badge.setBackground(box(0xff3d2c61, 10));
+        badge.setPadding(dp(10), dp(7), dp(10), dp(7));
+        top.addView(badge);
+        page.addView(top);
+
+        LinearLayout hero = column();
+        hero.setBackground(box(ACCENT, 26));
+        hero.setPadding(dp(20), dp(19), dp(20), dp(19));
+        add(page, hero, 19);
+        label = text(INK, 12, true);
+        label.setLetterSpacing(0.055f);
+        hero.addView(label);
+        value = text(INK, 52, true);
+        value.setLetterSpacing(-0.035f);
+        value.setGravity(Gravity.CENTER_VERTICAL);
+        value.setMaxLines(1);
+        value.setAutoSizeTextTypeUniformWithConfiguration(14, 54, 1, TypedValue.COMPLEX_UNIT_SP);
+        hero.addView(value, FULL, dp(74));
+        picture = new Picture();
+        hero.addView(picture, FULL, dp(112));
+        caption = text(INK, 17, false);
+        caption.setMinLines(2);
+        add(hero, caption, 13);
+
+        main = button(ACCENT, INK, new View.OnClickListener() {
+            @Override public void onClick(View v) { press(true); }
+        });
+        other = button(0xff3d2c61, PAPER, new View.OnClickListener() {
+            @Override public void onClick(View v) { press(false); }
+        });
+        add(page, main, 14);
+        add(page, other, 9);
+        TextView note = text(LILAC, 13, false);
+        note.setGravity(Gravity.CENTER);
+        note.setText("ХламOS 13   ·   Симулятор без изменений в системе");
+        add(page, note, 12);
+        page.addView(new View(this), new LinearLayout.LayoutParams(FULL, dp(18), 1f));
+        banner = row();
+        banner.setBackground(box(LEMON, 18));
+        banner.setPadding(dp(15), dp(12), dp(9), dp(12));
+        LinearLayout copy = column();
+        TextView tag = text(INK, 11, true);
+        tag.setLetterSpacing(0.05f);
+        tag.setText("РЕКЛАМА   /   ПАРОДИЯ      •      ЕЩЁ  →");
+        copy.addView(tag);
+        headline = text(INK, 16, true);
+        headline.setMinLines(2);
+        add(copy, headline, 4);
+        copy.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { nextAd(); }
+        });
+        banner.addView(copy, flex());
+        Button close = button(INK, LEMON, new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                closed = true;
+                banner.removeCallbacks(rotate);
+                banner.setVisibility(View.GONE);
+            }
+        });
+        close.setText("×");
+        close.setTextSize(25);
+        close.setPadding(0, 0, 0, 0);
+        close.setContentDescription("Закрыть рекламу");
+        banner.addView(close, dp(48), dp(48));
+        if (closed) banner.setVisibility(View.GONE);
+        page.addView(banner);
+        setContentView(scroll);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        render();
+        showAd();
+    }
+
+    @Override protected void onPause() {
+        picture.removeCallbacks(redraw);
+        banner.removeCallbacks(rotate);
+        super.onPause();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        state.putInt("first", first);
+        state.putInt("second", second);
+        state.putInt("ad", ad);
+        state.putBoolean("closed", closed);
+        super.onSaveInstanceState(state);
+    }
+
+    private void nextAd() {
+        ad = (ad + 1) % ADS.length;
+        showAd();
+    }
+
+    private void showAd() {
+        banner.removeCallbacks(rotate);
+        if (!closed) {
+            headline.setText(ADS[ad]);
+            banner.postDelayed(rotate, 9000);
+        }
+    }
+
+    private void press(boolean primary) {
+        picture.removeCallbacks(redraw);
+        act(primary);
+        render();
+    }
+
+    private void show(String title, String big, String message, String action, String alternative) {
+        label.setText(title);
+        value.setText(big);
+        caption.setText(message);
+        main.setText(action);
+        other.setText(alternative);
+        picture.invalidate();
+    }
+
+    private int dp(int size) {
+        return Math.round(size * getResources().getDisplayMetrics().density);
+    }
+
+    private TextView text(int color, int size, boolean bold) {
+        TextView v = new TextView(this);
+        v.setTextSize(size);
+        v.setTextColor(color);
+        v.setTypeface(Typeface.create(bold ? "sans-serif-black" : "sans-serif", Typeface.NORMAL));
+        return v;
+    }
+
+    private Button button(int bg, int fg, View.OnClickListener click) {
+        Button b = new Button(this);
+        b.setAllCaps(false);
+        b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        b.setTextSize(17);
+        b.setTextColor(fg);
+        b.setStateListAnimator(null);
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x349888ca), box(bg, 19), null));
+        b.setMinHeight(dp(54));
+        b.setPadding(dp(12), dp(10), dp(12), dp(10));
+        b.setOnClickListener(click);
+        return b;
+    }
+
+    private GradientDrawable box(int color, int radius) {
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(color);
+        bg.setCornerRadius(dp(radius));
+        return bg;
+    }
+
+    private LinearLayout column() {
+        LinearLayout v = new LinearLayout(this);
+        v.setOrientation(LinearLayout.VERTICAL);
+        return v;
+    }
+
+    private LinearLayout row() {
+        LinearLayout v = new LinearLayout(this);
+        v.setOrientation(LinearLayout.HORIZONTAL);
+        v.setGravity(Gravity.CENTER_VERTICAL);
+        return v;
+    }
+
+    private LinearLayout.LayoutParams flex() {
+        return new LinearLayout.LayoutParams(0, WRAP, 1f);
+    }
+
+    private void add(LinearLayout parent, View v, int gap) {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(FULL, WRAP);
+        params.topMargin = dp(gap);
+        parent.addView(v, params);
+    }
+
+    // The mini-apps draw in a 300 × 112 panel. None of the counters read device data.
+    private final Paint brush = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    private Paint fill(int color) {
+        brush.setColor(color);
+        return brush;
+    }
+
+    private final class Picture extends View {
+        Picture() { super(MainActivity.this); }
+        @Override protected void onDraw(Canvas c) {
+            super.onDraw(c);
+            c.save();
+            c.scale(getWidth() / 300f, getHeight() / 112f);
+            c.clipRect(0, 0, 300, 112);
+            drawArt(c);
+            c.restore();
+        }
+    }
+
+    // The two state fields survive display rotation.
+    private int first, second;
+
+@CODE@
+}

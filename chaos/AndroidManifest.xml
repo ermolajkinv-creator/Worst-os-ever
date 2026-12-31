@@ -1,0 +1,24 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="ru.hlamos.chaos" android:versionCode="1" android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="33"/>
+    <permission android:name="ru.hlamos.chaos.BIND_WORKER" android:protectionLevel="signature"/>
+    <uses-permission android:name="ru.hlamos.chaos.BIND_WORKER"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.LAUNCHER"/>
+        </intent>
+    </queries>
+    <application android:label="Фоновый цирк" android:allowBackup="false"
+        android:icon="@drawable/circus" android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity android:name=".Dashboard" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <service android:name=".Circus" android:exported="false" android:stopWithTask="true"/>
+    </application>
+</manifest>
